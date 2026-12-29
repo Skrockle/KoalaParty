@@ -1,6 +1,7 @@
 # Known limitations and extension points
 
 - One backend instance and an in-process WebSocket hub. A future event-bus adapter is required before horizontal scaling.
+- Playlists must be public or unlisted. Private lists, including "Liked songs" in YouTube Music, cannot be imported. The embedded player lists at most 200 videos per playlist and the queue holds 100.
 - YouTube is the only media provider. New items use a server-generated placeholder until the optional oEmbed lookup supplies trusted metadata. The privacy-enhanced player loads when a room opens; no analytics or advertising SDK is included.
 - Optional SponsorBlock skipping is a second external dependency (`sponsor.ajay.app`), fetched server-side via the privacy-preserving hash-prefix endpoint and cached. Segment data is CC BY-NC-SA 4.0 and attributed in-app; the feature is opt-out per room and via `KOALAPARTY_SPONSORBLOCK=false`.
 - No chat. The activity UI reserves a future tab; chat should use a separate `chat_messages` table.

@@ -181,6 +181,14 @@ describe('pasted YouTube input', () => {
     );
     expect(parsed.videos.map((v) => v.videoId)).toEqual(['dQw4w9WgXcQ', '9bZkp7q19f0']);
   });
+  it('recognizes YouTube Music playlists and albums', () => {
+    for (const list of ['PLx0sYbCqOb8TBPRdmBHs5Iftvv9TPboYG', 'OLAK5uy_mm0ZkpscdA0_ZhzXT5fRE3JLwvW0aRqcw']) {
+      expect(parseYouTubeInput(`https://music.youtube.com/playlist?list=${list}&si=abc`)).toEqual({
+        videos: [],
+        playlistId: list,
+      });
+    }
+  });
   it('recognizes playlists with and without a current video', () => {
     expect(parseYouTubeInput('https://www.youtube.com/playlist?list=PLx0sYbCqOb8TBPRdmBHs5Iftvv9TPboYG')).toEqual({
       videos: [],

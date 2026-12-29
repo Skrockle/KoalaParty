@@ -7,6 +7,7 @@
   import { randomUUID, updateDisplayName } from '#lib/identity';
   import { rememberRoom } from '#lib/recentRooms';
   import { errorText, t } from '#lib/i18n';
+  import { fetchPlaylistVideoIds } from '#lib/youtubePlaylist';
   import YouTubePlayer from '#lib/YouTubePlayer.svelte';
   import AddBar from '#lib/room/AddBar.svelte';
   import ChatPanel from '#lib/room/ChatPanel.svelte';
@@ -32,6 +33,7 @@
     automaticEndDelay,
     mergeEvents,
     formatDuration,
+    MAX_QUEUE_ITEMS,
     parseYouTubeInput,
     participantNameParts,
     partyCalendar,
@@ -786,7 +788,7 @@
     const parsed = parseYouTubeInput(text);
     if (parsed.videos.length) {
       void addVideos(parsed.videos, 'queue').then((ok) => {
-        if (ok && parsed.playlistId && room?.searchEnabled) offerPlaylist(parsed.playlistId);
+        if (ok && parsed.playlistId) offerPlaylist(parsed.playlistId);
       });
       return true;
     }
@@ -1456,26 +1458,54 @@
       run: () => void importPlaylist(listId),
     });
   }
+  // The server-side import knows titles and which videos can be embedded, but
+  // needs an API key and does not cover every YouTube Music list. Everything
+  // else is read through YouTube's own player in this browser.
+  async function loadPlaylist(listId: string): Promise<{ title: string; videoIds: string[] }> {
+    if (room?.searchEnabled) {
+      try {
+        const playlist = await api<{ title: string; items: { videoId: string }[] }>(
+          `/api/youtube/playlist?list=${encodeURIComponent(listId)}`,
+        );
+        if (playlist.items.length) return { title: playlist.title, videoIds: playlist.items.map((i) => i.videoId) };
+      } catch {
+        /* fall through to the player */
+      }
+    }
+    return { title: '', videoIds: await fetchPlaylistVideoIds(listId) };
+  }
   async function importPlaylist(listId: string) {
-    if (!room?.searchEnabled) {
-      showNotice($t('notice.playlistDisabled'), ERROR_MS, 'error');
+    showNotice($t('notice.loadingPlaylist'), 0, 'info');
+    let playlist: { title: string; videoIds: string[] };
+    try {
+      playlist = await loadPlaylist(listId);
+    } catch {
+      showNotice($t('notice.playlistFailed'), ERROR_MS, 'error');
       return;
     }
-    showNotice($t('notice.loadingPlaylist'), 0, 'info');
-    try {
-      const playlist = await api<{ title: string; items: { videoId: string }[] }>(
-        `/api/youtube/playlist?list=${encodeURIComponent(listId)}`,
-      );
-      const items = playlist.items.map((item) => ({ videoId: item.videoId, start: 0 }));
-      if (!items.length) {
-        showNotice($t('notice.playlistEmpty'), ERROR_MS, 'error');
-        return;
-      }
-      if (await command('queue.add', { items }))
-        showNotice($t('notice.playlistAdded', { title: playlist.title, count: items.length }), 3500, 'success');
-    } catch (e) {
-      showNotice(errorText(e), ERROR_MS, 'error');
+    if (!room) return;
+    if (!playlist.videoIds.length) {
+      showNotice($t('notice.playlistEmpty'), ERROR_MS, 'error');
+      return;
     }
+    const roomVideos = () =>
+      new Set([room?.playback.media?.providerId, ...(room?.queue ?? []).map((item) => item.media.providerId)]);
+    const before = roomVideos();
+    const items = playlist.videoIds.slice(0, MAX_QUEUE_ITEMS).map((videoId) => ({ videoId, start: 0 }));
+    if (!(await command('queue.add', { items }))) return;
+    // The server skips videos that are already queued and stops at a full queue.
+    const after = roomVideos();
+    const count = items.filter((item) => after.has(item.videoId) && !before.has(item.videoId)).length;
+    const missing = playlist.videoIds.some((videoId) => !after.has(videoId));
+    showNotice(
+      missing
+        ? $t('notice.playlistPartlyAdded', { count, total: playlist.videoIds.length, max: MAX_QUEUE_ITEMS })
+        : playlist.title
+          ? $t('notice.playlistAdded', { title: playlist.title, count })
+          : $t('notice.playlistAddedUntitled', { count }),
+      missing ? 6000 : 3500,
+      'success',
+    );
   }
   // Invite copies the link at once (no extra click) and shows the QR code and
   // short-link options alongside.

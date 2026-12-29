@@ -189,6 +189,8 @@ function valid(v: string) {
   return /^[A-Za-z0-9_-]{11}$/.test(v) ? v : null;
 }
 
+// Mirrors maxQueueItems on the server, which rejects larger additions.
+export const MAX_QUEUE_ITEMS = 100;
 export type AddMode = 'queue' | 'next' | 'now';
 export interface VideoRequest {
   videoId: string;

@@ -134,7 +134,8 @@
         Die Oberfläche wird lokal ausgeliefert. Sobald in einem Raum ein Video läuft, lädt KoalaParty den
         datenschutzfreundlichen eingebetteten YouTube-Player und Vorschaubilder von <code>i.ytimg.com</code>,
         <code>youtube.com</code> und <code>youtube-nocookie.com</code>; ein kurzer Hinweis unter dem Player weist darauf
-        hin. Ein leerer Raum stellt keine Verbindung zu YouTube her.
+        hin. Ein leerer Raum stellt keine Verbindung zu YouTube her, außer du fügst dort eine Playlist hinzu: Dann liest
+        der eingebettete Player in deinem Browser die Videos der Playlist aus.
       </p>
       <p>
         Google bzw. YouTube kann dabei deine IP-Adresse, Geräte- und Browserinformationen, den Referrer, den Zeitpunkt
@@ -153,7 +154,8 @@
         Hat der Betreiber die Suche in der App aktiviert, werden von dir eingegebene Suchbegriffe und Playlist-IDs vom
         Server an die YouTube Data API gesendet, um Videos zu finden. Die Anfrage kommt vom Server, nicht von deinem
         Browser, und ist nicht mit deiner Identität verknüpft; Ergebnisse werden 15 Minuten im Arbeitsspeicher des
-        Servers zwischengespeichert. Ohne diese Einstellung findet keine solche Anfrage statt.
+        Servers zwischengespeichert. Ohne diese Einstellung findet keine solche Anfrage statt. Kann der Server eine
+        Playlist nicht laden, liest sie stattdessen der eingebettete Player in deinem Browser aus.
       </p>
       <p>
         Ist SponsorBlock für einen Raum aktiviert, lädt der Server zusätzlich Überspring-Abschnitte für das aktuelle
@@ -335,7 +337,8 @@
         Interface assets are hosted locally. When you open a room, KoalaParty loads YouTube's privacy-enhanced embedded
         player and thumbnails from <code>i.ytimg.com</code>, <code>youtube.com</code> and
         <code>youtube-nocookie.com</code> as soon as the room plays a video, and a short notice below the player states this.
-        An empty room does not contact YouTube.
+        An empty room does not contact YouTube unless you add a playlist there: the embedded player in your browser then reads
+        the playlist's videos.
       </p>
       <p>
         Google or YouTube may then receive your IP address, device and browser information, referrer, request time and
@@ -353,7 +356,7 @@
         If the operator enables in-app search, search terms and playlist IDs you enter are sent from the server to the
         YouTube Data API to find videos. The request comes from the server, not from your browser, and is not linked to
         your identity; results are cached in server memory for 15 minutes. Without this configuration, no such request
-        is made.
+        is made. If the server cannot load a playlist, the embedded player in your browser reads it instead.
       </p>
       <p>
         When SponsorBlock is enabled for a room, the server also fetches skip segments for the current video from

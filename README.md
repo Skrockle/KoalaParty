@@ -9,10 +9,10 @@ Privacy-first shared YouTube rooms. Synchronized playback, a collaborative queue
 
 ## Features
 
-- Paste a YouTube link anywhere in a room (or drop it, or share it from the YouTube app on Android) and it is queued instantly; an idle room starts it right away. Several links, playlists (optional), `?t=` start times, play next and play now are supported.
+- Paste a YouTube link anywhere in a room (or drop it, or share it from the YouTube app on Android) and it is queued instantly; an idle room starts it right away. Several links, YouTube and YouTube Music playlists and albums, `?t=` start times, play next and play now are supported.
 - Ephemeral live chat, emoji reactions and join notices that also show over the video in fullscreen; nothing is stored.
 - Vote to skip, per-person presence (who is buffering or still needs to tap for sound), undo for removals, room names and self-chosen display names without an account.
-- Optional server-side YouTube search and playlist import with `KOALAPARTY_YOUTUBE_API_KEY`.
+- Optional server-side YouTube search with `KOALAPARTY_YOUTUBE_API_KEY`.
 - Countdown starts and “wait for everyone” so all viewers begin on the same frame, room modes (party, cinema, host only), short links with QR codes, scheduled parties, saved queues, a reaction heatmap and a shareable party recap.
 - English and German interface.
 - Server-authoritative play, pause, seek, queue, reorder, skip, and reconnect behavior.

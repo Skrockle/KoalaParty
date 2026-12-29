@@ -91,7 +91,9 @@ const fakeYouTubeAPI = String.raw`
         this.lastTick = Date.now();
         this.iframe = document.createElement('iframe');
         mountPoint.replaceWith(this.iframe);
-        window.__koalaFakePlayer = this;
+        // The short-lived player that reads a playlist must not replace the room's player.
+        this.listId = options.playerVars?.list;
+        if (!this.listId) window.__koalaFakePlayer = this;
         queueMicrotask(() => this.events.onReady());
       }
       loadVideoById(request) {
@@ -104,6 +106,10 @@ const fakeYouTubeAPI = String.raw`
         this.loadVideoById(request);
       }
       getIframe() { return this.iframe; }
+      getPlaylist() {
+        if (!this.listId?.startsWith('OLAK5uy_')) return null;
+        return Array.from({ length: 120 }, (_, i) => 'album' + String(i).padStart(6, '0'));
+      }
       getVideoData() { return { video_id: this.videoId }; }
       getPlayerState() { return this.state; }
       getCurrentTime() {
@@ -173,6 +179,33 @@ const fakeYouTubeAPI = String.raw`
     window.onYouTubeIframeAPIReady?.();
   })();
 `;
+
+test('a YouTube Music album is imported without a server API key and capped at the queue limit', async ({ page }) => {
+  await page.route('**/iframe_api', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/javascript', body: fakeYouTubeAPI }),
+  );
+  await page.goto('/');
+  await createRoomWithVideo(page);
+  const input = page.getByLabel('YouTube URL');
+  await input.fill('https://music.youtube.com/playlist?list=OLAK5uy_mm0ZkpscdA0_ZhzXT5fRE3JLwvW0aRqcw&si=x');
+  await input.press('Enter');
+  await expect(page.getByText('Added 100 of 120 videos')).toBeVisible();
+  await expect(page.locator('.queue li')).toHaveCount(100);
+  await expect(page.locator('iframe')).toHaveCount(1);
+});
+
+test('a private playlist is reported instead of silently ignored', async ({ page }) => {
+  await page.route('**/iframe_api', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/javascript', body: fakeYouTubeAPI }),
+  );
+  await page.goto('/');
+  await createRoomWithVideo(page);
+  const input = page.getByLabel('YouTube URL');
+  await input.fill('https://music.youtube.com/playlist?list=PLprivate000000000000');
+  await input.press('Enter');
+  await expect(page.getByText('private, empty or does not exist')).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('.queue li')).toHaveCount(0);
+});
 
 test('ended fullscreen playback is not restarted and its iframe is torn down', async ({ page }) => {
   await page.route('**/iframe_api', (route) =>

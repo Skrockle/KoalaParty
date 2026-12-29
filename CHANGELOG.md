@@ -2,6 +2,12 @@
 
 All notable changes are documented here. KoalaParty follows semantic versioning.
 
+## [Unreleased]
+
+### Added
+
+- **YouTube Music playlists and albums:** Playlist links from YouTube and YouTube Music (playlists, albums, mixes) can now be added on every server. Without `KOALAPARTY_YOUTUBE_API_KEY`, or when the API cannot load a list, YouTube's embedded player reads the videos in the browser of the person adding them. The notice states how many videos were added when the queue limit cuts a playlist short.
+
 ## [0.19.1] - 2026-12-27
 
 ### Changed

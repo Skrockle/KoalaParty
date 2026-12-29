@@ -76,7 +76,7 @@
           const playlist = parsed.playlistId;
           value = '';
           results = null;
-          if (playlist && searchEnabled) onPlaylistOffer(playlist);
+          if (playlist) onPlaylistOffer(playlist);
         }
       } finally {
         busy = false;
